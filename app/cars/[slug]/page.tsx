@@ -12,6 +12,8 @@ import {
 import { getVehicleBySlug, getSimilarVehicles } from "@/lib/mock-data";
 import { formatNairaFull, formatKm, timeAgo, formatNaira } from "@/lib/utils";
 import VehicleCard from "@/components/vehicles/VehicleCard";
+import Lightbox from "@/components/vehicles/Lightbox";
+import { Expand } from "lucide-react";
 
 export default function VehicleDetailPage({
   params,
@@ -22,6 +24,7 @@ export default function VehicleDetailPage({
   const vehicle = getVehicleBySlug(slug);
   const [saved, setSaved] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"overview" | "specs" | "features" | "finance">("overview");
 
   if (!vehicle) {
@@ -80,6 +83,15 @@ export default function VehicleDetailPage({
 
   return (
     <div className="bg-gray-50 min-h-screen">
+      {lightboxOpen && (
+        <Lightbox
+          images={vehicle.images}
+          index={activeImage}
+          alt={`${vehicle.year} ${vehicle.make} ${vehicle.model} ${vehicle.trim}`}
+          onClose={() => setLightboxOpen(false)}
+          onIndexChange={setActiveImage}
+        />
+      )}
       {/* Breadcrumb */}
       <div className="bg-white border-b border-gray-100">
         <div className="max-w-7xl mx-auto px-4 h-10 flex items-center gap-2 text-xs text-gray-500">
@@ -101,7 +113,13 @@ export default function VehicleDetailPage({
           <div className="lg:col-span-2 space-y-6">
             {/* Gallery */}
             <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden">
-              <div className="relative aspect-[16/9] bg-gray-100">
+              <div className="relative aspect-[16/9] bg-gray-100 group">
+                <button
+                  type="button"
+                  onClick={() => setLightboxOpen(true)}
+                  className="absolute inset-0 z-10 cursor-zoom-in"
+                  aria-label="Open full-screen image viewer"
+                />
                 <Image
                   src={vehicle.images[activeImage]}
                   alt={`${vehicle.year} ${vehicle.make} ${vehicle.model} — image ${activeImage + 1}`}
@@ -110,31 +128,36 @@ export default function VehicleDetailPage({
                   priority
                   sizes="(max-width: 1024px) 100vw, 67vw"
                 />
+                {/* Expand hint */}
+                <span className="absolute top-4 right-4 z-20 flex items-center gap-1.5 bg-black/60 text-white text-xs font-medium px-3 py-1.5 rounded-full backdrop-blur pointer-events-none opacity-90 group-hover:opacity-100 transition-opacity">
+                  <Expand size={13} />
+                  Tap to view
+                </span>
                 {/* Nav arrows */}
                 {vehicle.images.length > 1 && (
                   <>
                     <button
                       onClick={() => setActiveImage((i) => Math.max(0, i - 1))}
                       disabled={activeImage === 0}
-                      className="absolute left-4 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 flex items-center justify-center shadow hover:bg-white disabled:opacity-30 transition-all"
+                      className="absolute z-20 left-4 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 flex items-center justify-center shadow hover:bg-white disabled:opacity-30 transition-all"
                     >
                       <ChevronLeft size={18} />
                     </button>
                     <button
                       onClick={() => setActiveImage((i) => Math.min(vehicle.images.length - 1, i + 1))}
                       disabled={activeImage === vehicle.images.length - 1}
-                      className="absolute right-4 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 flex items-center justify-center shadow hover:bg-white disabled:opacity-30 transition-all"
+                      className="absolute z-20 right-4 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-white/90 flex items-center justify-center shadow hover:bg-white disabled:opacity-30 transition-all"
                     >
                       <ChevronRight size={18} />
                     </button>
                   </>
                 )}
                 {/* Counter */}
-                <span className="absolute bottom-4 right-4 bg-black/60 text-white text-xs px-2.5 py-1 rounded-full">
+                <span className="absolute z-20 bottom-4 right-4 bg-black/60 text-white text-xs px-2.5 py-1 rounded-full">
                   {activeImage + 1} / {vehicle.images.length}
                 </span>
                 {/* Badges */}
-                <div className="absolute top-4 left-4 flex flex-col gap-2">
+                <div className="absolute z-20 top-4 left-4 flex flex-col gap-2">
                   {vehicle.featured && (
                     <span className="px-2.5 py-1 rounded-full text-xs font-semibold text-white" style={{ backgroundColor: "#0F4C81" }}>
                       Featured
